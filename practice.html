@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Holiday Practice — DA1300</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="practice.css">
+  <script src="theme.js"></script>
+  <style>
+    .boxes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media (max-width: 620px) { .boxes { grid-template-columns: 1fr; } }
+    a.box { display: flex; flex-direction: column; gap: 0.6rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 1.3rem 1.4rem; text-decoration: none; color: inherit; min-height: 170px;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+    a.box:hover { border-color: var(--accent); background: var(--surface-2); transform: translateY(-2px); }
+    .box-top { display: flex; justify-content: space-between; align-items: center; }
+    .box-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+    .box-title { font-family: 'IBM Plex Mono', monospace; font-size: 1.15rem; font-weight: 600; }
+    .box-desc { color: var(--muted); font-size: 0.88rem; flex: 1; }
+    .box-meta { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    a.box { box-shadow: var(--shadow); }
+    .box-meta .box-progress:first-child { margin-left: 0; margin-right: auto; }
+    .box-progress { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-left: auto; }
+    .bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--accent); width: 0; }
+    a.wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+    a.wide .box-desc { margin-top: 0.3rem; }
+    .arrow { color: var(--muted); font-size: 1.1rem; transition: color 0.15s, transform 0.15s; }
+    a.box:hover .arrow { color: var(--accent); transform: translateX(3px); }
+    .how { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.3rem; color: var(--muted); font-size: 0.88rem; }
+    .how li { margin: 0.25rem 0 0.25rem 1.1rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← back to visualizations</a>
+  <p class="eyebrow">DA1300 · holiday practice</p>
+  <h1>Holiday <span>Practice</span></h1>
+  <p class="subtitle">Four interactive quizzes, a coding problem set and Project Euler-style challenges covering the whole course. Work at your own pace: your progress is saved in this browser.</p>
+  <div id="who"></div>
+  <div class="divider"></div>
+
+  <h2>Interactive quizzes</h2>
+  <div class="boxes" id="boxes"></div>
+
+  <h2>Problem sets</h2>
+  <div class="boxes">
+    <a class="box" href="problems.html">
+      <div class="box-top"><span class="box-num">05</span><span class="tag python" id="ps-count">problems</span></div>
+      <div class="box-title">Coding Problem Set</div>
+      <div class="box-desc" id="ps-desc">Problems on Bash, Git, Python, data structures, algorithms and regex, each with a hint.</div>
+      <div class="box-meta"><span class="box-progress" id="ps-prog"></span><span class="arrow">→</span></div>
+    </a>
+    <a class="box" href="euler.html">
+      <div class="box-top"><span class="box-num">06</span><span class="tag euler" id="eu-count">challenges</span></div>
+      <div class="box-title">Euler-style Challenges</div>
+      <div class="box-desc">Maths-flavoured puzzles inspired by Project Euler. Each has one numeric answer you can check on the page.</div>
+      <div class="box-meta"><span class="box-progress" id="eu-prog"></span><span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <h2>How the quizzes work</h2>
+  <div class="how">
+    <ul>
+      <li>Each quiz has 30 questions: 10 easy, then 10 medium, then 10 hard.</li>
+      <li>Pick an answer to see straight away whether it is right, with an explanation. Then click <b>Next</b>.</li>
+      <li>Stuck? Click <b>Show hint</b> before you answer.</li>
+      <li>You can jump between levels, and restart a quiz at any time.</li>
+    </ul>
+  </div>
+</div>
+<footer>— made with ♥ for students</footer>
+<script src="quizzes.js"></script>
+<script src="problems.js"></script>
+<script src="euler.js"></script>
+<script src="tracker.js"></script>
+<script>
+  const boxes = document.getElementById('boxes');
+  Object.entries(window.QUIZZES).forEach(([key, quiz], i) => {
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem('da1300-quiz-' + key)) || {}; } catch (e) {}
+    const answered = Object.keys(state.answers || {}).length;
+    const total = quiz.questions.length;
+    const correct = Object.entries(state.answers || {}).filter(([i, a]) => quiz.questions[i] && (a && typeof a === 'object' ? a.ok : quiz.questions[i].answer === a)).length;
+    const a = document.createElement('a');
+    a.className = 'box';
+    a.href = 'quiz.html#' + key;
+    a.innerHTML = `
+      <div class="box-top"><span class="box-num">0${i + 1}</span><span class="tag ${key}">${total} questions</span></div>
+      <div class="box-title">${quiz.title}</div>
+      <div class="box-desc">${quiz.desc}</div>
+      <div class="box-meta"><span class="tag easy">easy</span><span class="tag medium">medium</span><span class="tag hard">hard</span>
+        <span class="box-progress">${answered ? `${answered}/${total} done · ${correct} correct` : 'not started'}</span></div>
+      <div class="bar"><i style="width:${100 * answered / total}%"></i></div>`;
+    boxes.appendChild(a);
+  });
+  Tracker.require({ badgeIn: '#who' });
+  let done = [], solved = [];
+  try { done = JSON.parse(localStorage.getItem('da1300-problems-done')) || []; } catch (e) {}
+  try { solved = JSON.parse(localStorage.getItem('da1300-euler-solved')) || []; } catch (e) {}
+  document.getElementById('ps-count').textContent = window.PROBLEMS.length + ' problems';
+  document.getElementById('ps-prog').textContent = done.length ? done.length + ' marked done' : 'not started';
+  document.getElementById('eu-count').textContent = window.EULER.length + ' challenges';
+  const nSolved = window.EULER.filter(e => solved.includes(e.h)).length;
+  document.getElementById('eu-prog').textContent = nSolved ? nSolved + ' solved' : 'not started';
+</script>
+</body>
+</html>

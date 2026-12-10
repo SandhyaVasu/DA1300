@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Euler-style Challenges — DA1300 Holiday Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="practice.css">
+  <script src="theme.js"></script>
+  <style>
+    .filters { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 999px;
+      padding: 0.35rem 0.8rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .chip.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+    .status { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 1.4rem; }
+    .list { display: flex; flex-direction: column; gap: 1rem; }
+    .prob { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+    .prob.solved { border-color: var(--done-border); }
+    .phead { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .pnum { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--muted); min-width: 1.8rem; }
+    .ptitle { font-weight: 500; font-size: 1.02rem; flex: 1; min-width: 12rem; }
+    .pbody { margin-top: 0.8rem; font-size: 0.93rem; }
+    .pbody p { margin: 0.5rem 0; }
+    .pbody a { color: var(--accent); }
+    .pfoot { display: flex; gap: 0.6rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+    .answer { display: flex; gap: 0.5rem; margin-left: auto; }
+    .answer input { width: 11rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px;
+      padding: 0.55rem 0.7rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; }
+    .answer input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .msg { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; margin-top: 0.7rem; }
+    .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+    .hint { margin-top: 0.9rem; background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: 4px; padding: 0.7rem 0.9rem; font-size: 0.9rem; }
+    .hint b { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--warn); }
+    .intro { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.3rem; color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .intro a { color: var(--accent); }
+    .intro p + p { margin-top: 0.5rem; }
+    @media (max-width: 600px) { .answer { margin-left: 0; width: 100%; } .answer input { flex: 1; width: auto; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="practice.html">← holiday practice</a>
+  <p class="eyebrow">DA1300 · holiday practice</p>
+  <h1>Euler-style <span>Challenges</span></h1>
+  <p class="subtitle">Short maths-flavoured programming puzzles. Each has a single numeric answer: write a program, run it, and check your answer here.</p>
+  <div class="divider"></div>
+  <div class="intro">
+    <p>These problems are inspired by <a href="https://projecteuler.net" target="_blank" rel="noopener">Project Euler</a>. Each one practises an idea from the course: loops, big integers, strings, sets and dicts, memoisation, dynamic programming, and BFS.</p>
+    <p>A good solution should run in under a minute; if yours is slower, think about a better algorithm. Answers are checked in your browser and your solved problems are saved there. When you finish these, try the real Project Euler problems.</p>
+  </div>
+  <div class="filters" id="levels"></div>
+  <div class="status" id="status"></div>
+  <div class="list" id="list"></div>
+</div>
+<footer>— made with ♥ for students</footer>
+<script src="euler.js"></script>
+<script src="tracker.js"></script>
+<script>
+(function () {
+  const P = window.EULER;
+  const LEVELS = { all: 'All', easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  let level = 'all';
+  const KEY = 'da1300-euler-solved';
+  let solved = new Set();
+  try { solved = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...solved])); } catch (e) {} };
+  function fnv(s) {
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+  const norm = s => s.trim().replace(/[\s,_]/g, '').replace(/^\+/, '').replace(/^0+(?=\d)/, '');
+
+  function render() {
+    const box = document.getElementById('levels'); box.innerHTML = '';
+    Object.entries(LEVELS).forEach(([k, label]) => {
+      const n = k === 'all' ? P.length : P.filter(p => p.level === k).length;
+      const b = document.createElement('button');
+      b.className = 'chip' + (level === k ? ' on' : '');
+      b.textContent = `${label} · ${n}`;
+      b.onclick = () => { level = k; render(); };
+      box.appendChild(b);
+    });
+    const list = document.getElementById('list'); list.innerHTML = '';
+    let shown = 0;
+    P.forEach((p, i) => {
+      if (level !== 'all' && p.level !== level) return;
+      shown++;
+      const id = 'E' + (i + 1);
+      const isSolved = solved.has(p.h);
+      const el = document.createElement('article');
+      el.className = 'prob' + (isSolved ? ' solved' : '');
+      el.innerHTML = `
+        <div class="phead"><span class="pnum">${id}</span><span class="ptitle">${p.title}</span>
+          <span class="tag euler">${p.concept}</span><span class="tag ${p.level}">${p.level}</span></div>
+        <div class="pbody">${p.body}</div>
+        <div class="pfoot"><button class="btn ghost hbtn">💡 Show hint</button>
+          <form class="answer"><input inputmode="numeric" autocomplete="off" placeholder="${isSolved ? 'Solved ✓' : 'Your answer'}" aria-label="Answer to ${id}">
+          <button class="btn" type="submit">Check</button></form></div>
+        <div class="msg ${isSolved ? 'ok' : ''}">${isSolved ? '✓ Solved' : ''}</div>`;
+      const hb = el.querySelector('.hbtn');
+      hb.onclick = () => {
+        let h = el.querySelector('.hint');
+        if (h) { h.remove(); hb.textContent = '💡 Show hint'; return; }
+        h = document.createElement('div'); h.className = 'hint'; h.innerHTML = '<b>HINT</b><br>' + p.hint;
+        el.querySelector('.pfoot').before(h); hb.textContent = 'Hide hint';
+      };
+      el.querySelector('form').onsubmit = ev => {
+        ev.preventDefault();
+        const val = norm(el.querySelector('input').value);
+        const msg = el.querySelector('.msg');
+        if (!val) { msg.className = 'msg bad'; msg.textContent = 'Type a number first.'; return; }
+        const right = fnv(val) === p.h;
+        Tracker.log('euler_check', { item: id + ' ' + p.title, level: p.level, result: right ? 'correct' : 'wrong', detail: val });
+        if (right) {
+          solved.add(p.h); save(); el.classList.add('solved');
+          msg.className = 'msg ok'; msg.textContent = '✓ Correct! Well done.'; status();
+        } else {
+          msg.className = 'msg bad'; msg.textContent = `✗ ${val} is not right. Check your code on the small example first, then try again.`;
+        }
+      };
+      list.appendChild(el);
+    });
+    status(shown);
+  }
+  let lastShown = P.length;
+  function status(shown) {
+    if (shown !== undefined) lastShown = shown;
+    const n = P.filter(p => solved.has(p.h)).length;
+    document.getElementById('status').textContent = `Showing ${lastShown} of ${P.length} challenges · ${n} solved`;
+  }
+  Tracker.require();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz — DA1300 Holiday Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="practice.css">
+  <script src="theme.js"></script>
+  <style>
+    .levels { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .lvl { background: var(--surface); border: 1px solid var(--border); color: var(--muted); border-radius: 5px;
+      padding: 0.45rem 0.8rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; }
+    .lvl:hover { border-color: var(--accent); color: var(--text); }
+    .lvl.active.easy { border-color: var(--easy); color: var(--easy); }
+    .lvl.active.medium { border-color: var(--medium); color: var(--medium); }
+    .lvl.active.hard { border-color: var(--hard); color: var(--hard); }
+    .lvl small { opacity: 0.75; margin-left: 0.35rem; }
+    .dots { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 1.4rem; }
+    .dot { width: 18px; height: 6px; border-radius: 3px; background: var(--border); border: 0; padding: 0; }
+    .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+    .dot.cur { outline: 1px solid var(--text); outline-offset: 2px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.5rem 1.3rem; }
+    .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; }
+    .qnum { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+    .qtext { font-size: 1.02rem; font-weight: 500; }
+    .opts { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 1.1rem; }
+    .opt { display: flex; gap: 0.8rem; align-items: flex-start; text-align: left; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 0.7rem 0.9rem; font-size: 0.93rem; line-height: 1.45; }
+    .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-2); }
+    .opt:disabled { cursor: default; }
+    .opt .letter { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--muted); min-width: 1.1rem; padding-top: 0.1rem; }
+    .opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+    .opt.faded { opacity: 0.55; }
+    .row { display: flex; gap: 0.6rem; align-items: center; margin-top: 1.1rem; flex-wrap: wrap; }
+    .spacer { flex: 1; }
+    .hint { margin-top: 1rem; background: var(--warn-bg); border-left: 3px solid var(--warn); border-radius: 4px; padding: 0.7rem 0.9rem; font-size: 0.9rem; }
+    .hint b, .fb b { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; letter-spacing: 0.04em; }
+    .fb { margin-top: 1rem; border-radius: 4px; padding: 0.8rem 0.95rem; font-size: 0.92rem; }
+    .fb.ok { background: var(--ok-bg); border-left: 3px solid var(--ok); }
+    .fb.bad { background: var(--bad-bg); border-left: 3px solid var(--bad); }
+    .fb.ok b { color: var(--ok); } .fb.bad b { color: var(--bad); } .hint b { color: var(--warn); }
+    .tag.qtype { background: var(--accent-dim); color: var(--accent); margin-right: .3rem; }
+    .match { display: flex; flex-direction: column; gap: .55rem; margin-top: 1.1rem; }
+    .mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .8rem; align-items: center;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; }
+    .mrow.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .mrow.wrong { border-color: var(--bad); background: var(--bad-bg); }
+    .mleft { font-size: .93rem; }
+    .mright select { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 5px;
+      padding: .5rem .55rem; font-size: .9rem; font-family: inherit; }
+    .mpick { font-size: .9rem; }
+    .mfix { font-size: .82rem; color: var(--ok); margin-top: .2rem; }
+    @media (max-width: 600px) { .mrow { grid-template-columns: 1fr; gap: .4rem; } }
+    .fillform { display: flex; gap: .5rem; margin-top: 1.1rem; flex-wrap: wrap; }
+    .fillform input { flex: 1; min-width: 10rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+      padding: .65rem .8rem; font-family: 'IBM Plex Mono', monospace; font-size: .95rem; }
+    .fillform input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .fillres { margin-top: 1.1rem; border-radius: 6px; padding: .65rem .85rem; border: 1px solid var(--border); font-size: .93rem; }
+    .fillres.correct { border-color: var(--ok); background: var(--ok-bg); } .fillres.wrong { border-color: var(--bad); background: var(--bad-bg); }
+    .olist { list-style: none; display: flex; flex-direction: column; gap: .45rem; margin-top: 1.1rem; }
+    .oitem { display: flex; align-items: center; gap: .8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .5rem .6rem .5rem .8rem; }
+    .oitem.correct { border-color: var(--ok); background: var(--ok-bg); } .oitem.wrong { border-color: var(--bad); background: var(--bad-bg); }
+    .onum { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--muted); min-width: 1rem; }
+    .otext { flex: 1; font-size: .93rem; }
+    .obtns { display: flex; gap: .3rem; }
+    .obtn { width: 34px; height: 34px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .95rem; }
+    .obtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .obtn:disabled { opacity: .3; cursor: default; }
+    .summary { text-align: center; padding: 2rem 1rem; }
+    .summary .big { font-family: 'IBM Plex Mono', monospace; font-size: 2.6rem; font-weight: 600; color: var(--accent); }
+    .summary table { margin: 1.2rem auto; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+    .summary td { padding: 0.35rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+    @media (hover: none) { .keys { display: none; } }
+    .keys { color: var(--muted); font-size: 0.75rem; font-family: 'IBM Plex Mono', monospace; margin-top: 1rem; text-align: right; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="practice.html">← all quizzes</a>
+  <p class="eyebrow" id="eyebrow">DA1300 · holiday quiz</p>
+  <h1 id="title">Quiz</h1>
+  <p class="subtitle" id="desc"></p>
+  <div class="divider"></div>
+
+  <div class="levels" id="levels"></div>
+  <div class="dots" id="dots"></div>
+  <div id="main"></div>
+  <p class="keys" id="keys">Keys: 1–4 to answer · H for hint · → or Enter for next</p>
+</div>
+<footer>— made with ♥ for students</footer>
+<script src="quizzes.js"></script>
+<script src="tracker.js"></script>
+<script>
+(function () {
+  const key = (location.hash || '').slice(1) || new URLSearchParams(location.search).get('t');
+  window.addEventListener('hashchange', () => location.reload());
+  const quiz = window.QUIZZES[key];
+  const main = document.getElementById('main');
+  if (!quiz) {
+    main.innerHTML = '<div class="card">Quiz not found. <a href="practice.html" style="color:var(--accent)">Back to all quizzes</a></div>';
+    return;
+  }
+  const Q = quiz.questions;
+  const LEVELS = ['easy', 'medium', 'hard'];
+  const storeKey = 'da1300-quiz-' + key;
+  document.title = quiz.title + ' Quiz — DA1300 Holiday Practice';
+  document.getElementById('title').innerHTML = quiz.title + ' <span>Quiz</span>';
+  document.getElementById('desc').textContent = quiz.desc;
+
+  let state = { pos: 0, answers: {}, hints: {}, attempt: 1, logged: {} };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(storeKey)) || {}); } catch (e) {}
+  state.attempt = state.attempt || 1; state.logged = state.logged || {};
+  Tracker.require({ visit: { quiz: quiz.title } });
+  const fresh = () => ({ pos: 0, answers: {}, hints: {}, attempt: (state.attempt || 1) + 1, logged: {} });
+
+  // Records progress: start of an attempt, each finished level, and the finished quiz
+  function track(i) {
+    const base = { quiz: quiz.title, attempt: state.attempt };
+    const n = Object.keys(state.answers).length;
+    const score = (s, e) => { let ok = 0; for (let j = s; j < e; j++) if (isRight(j)) ok++; return ok; };
+    if (n === 1 && !state.logged.start) { state.logged.start = 1; Tracker.log('quiz_started', base); }
+    const lv = Q[i].level, [s, e] = levelRange(lv);
+    let all = true; for (let j = s; j < e; j++) if (!isAnswered(j)) { all = false; break; }
+    if (all && !state.logged[lv]) { state.logged[lv] = 1; Tracker.log('level_finished', Object.assign({ level: lv, score: score(s, e), total: e - s, hints: Object.keys(state.hints).filter(k => k >= s && k < e).length }, base)); }
+    if (n === Q.length && !state.logged.done) { state.logged.done = 1; Tracker.log('quiz_finished', Object.assign({ level: 'all', score: score(0, Q.length), total: Q.length, hints: Object.keys(state.hints).length }, base)); }
+    save();
+  }
+  const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} };
+
+  // Escape HTML, then turn `backticks` into <code>
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // Seeded shuffle, so each question always shows the same (non-obvious) order
+  function shuffled(n, salt) {
+    const idx = [...Array(n).keys()];
+    let seed = 0; for (const ch of key + salt) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+    for (let j = n - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [idx[j], idx[k]] = [idx[k], idx[j]]; }
+    if (n > 1 && idx.every((v, j) => v === j)) idx.push(idx.shift());
+    return idx;
+  }
+  function order(i) {
+    const q = Q[i];
+    if (q.options.some(o => /\b(Both [A-D] and [A-D]|above)\b/.test(o))) return [...q.options.keys()];
+    return shuffled(q.options.length, i + q.q);
+  }
+  const norm = t => String(t).trim().replace(/\s+/g, ' ').replace(/^['"`]|['"`]$/g, '').toLowerCase();
+  const pending = {};   // unsaved work on match / order questions
+  const levelRange = lv => { const s = Q.findIndex(q => q.level === lv); let e = s; while (e < Q.length && Q[e].level === lv) e++; return [s, e]; };
+  const isAnswered = i => { const a = state.answers[i]; if (a === undefined || a === null) return false;
+    return (Q[i].type || 'mcq') === 'mcq' ? typeof a === 'number' : typeof a === 'object'; };
+  const isRight = i => isAnswered(i) && ((Q[i].type || 'mcq') === 'mcq' ? state.answers[i] === Q[i].answer : !!state.answers[i].ok);
+  function submit(i, value) { state.answers[i] = value; save(); track(i); render();
+    const n = document.getElementById('nextBtn'); if (n) n.focus({ preventScroll: true }); }
+
+  function renderLevels() {
+    const box = document.getElementById('levels');
+    box.innerHTML = '';
+    const cur = state.pos < Q.length ? Q[state.pos].level : null;
+    LEVELS.forEach(lv => {
+      const [s, e] = levelRange(lv);
+      if (s < 0) return;
+      let done = 0, ok = 0;
+      for (let i = s; i < e; i++) { if (isAnswered(i)) { done++; if (isRight(i)) ok++; } }
+      const b = document.createElement('button');
+      b.className = 'lvl ' + lv + (lv === cur ? ' active' : '');
+      b.innerHTML = lv[0].toUpperCase() + lv.slice(1) + `<small>${ok}/${e - s}${done < e - s ? '' : ' ✓'}</small>`;
+      b.onclick = () => { let first = s; for (let i = s; i < e; i++) { if (!isAnswered(i)) { first = i; break; } } go(first); };
+      box.appendChild(b);
+    });
+    const r = document.createElement('button');
+    r.className = 'lvl'; r.textContent = '↺ Restart';
+    r.onclick = () => {
+      if (r.dataset.armed) { state = fresh(); save(); render(); return; }
+      r.dataset.armed = '1'; r.textContent = 'Click again to clear answers';
+      setTimeout(() => { if (r.isConnected) { delete r.dataset.armed; r.textContent = '↺ Restart'; } }, 4000);
+    };
+    box.appendChild(r);
+  }
+
+  function renderDots() {
+    const box = document.getElementById('dots');
+    box.innerHTML = '';
+    Q.forEach((q, i) => {
+      const d = document.createElement('button');
+      d.className = 'dot' + (isAnswered(i) ? (isRight(i) ? ' ok' : ' bad') : '') + (i === state.pos ? ' cur' : '');
+      d.title = `Question ${i + 1} (${q.level})`;
+      d.setAttribute('aria-label', d.title);
+      d.onclick = () => go(i);
+      box.appendChild(d);
+    });
+  }
+
+  function go(i) { state.pos = i; save(); render(); window.scrollTo({ top: 0 }); }
+
+  const TYPE_LABEL = { match: 'match the following', fill: 'fill in the blank', order: 'put in order' };
+
+  function bodyMCQ(i, q, answered) {
+    const ord = order(i);
+    let h = '<div class="opts">';
+    ord.forEach((oi, pos) => {
+      let cls = 'opt';
+      if (answered) cls += oi === q.answer ? ' correct' : (oi === state.answers[i] ? ' wrong' : ' faded');
+      h += `<button class="${cls}" data-oi="${oi}" ${answered ? 'disabled' : ''}><span class="letter">${'ABCD'[pos]}</span><span>${fmt(q.options[oi])}</span></button>`;
+    });
+    return { html: h + '</div>', wrongNote: 'the answer is ' + 'ABCD'[ord.indexOf(q.answer)] };
+  }
+
+  function bodyMatch(i, q, answered) {
+    const rights = shuffled(q.pairs.length, 'm' + i + q.q);
+    const chosen = answered ? state.answers[i].v : (pending[i] = pending[i] || Array(q.pairs.length).fill(''));
+    let h = '<div class="match">';
+    q.pairs.forEach(([left], r) => {
+      const pick = chosen[r];
+      let cls = 'mrow';
+      if (answered) cls += String(pick) === String(r) ? ' correct' : ' wrong';
+      h += `<div class="${cls}"><div class="mleft">${fmt(left)}</div><div class="mright">`;
+      if (answered) {
+        h += `<div class="mpick">${pick === '' ? '—' : fmt(q.pairs[+pick][1])}</div>`;
+        if (String(pick) !== String(r)) h += `<div class="mfix">✓ ${fmt(q.pairs[r][1])}</div>`;
+      } else {
+        h += `<select data-r="${r}" aria-label="Match for item ${r + 1}"><option value="">Choose…</option>` +
+          rights.map(k => `<option value="${k}" ${String(pick) === String(k) ? 'selected' : ''}>${esc(q.pairs[k][1].replace(/`/g, ''))}</option>`).join('') + '</select>';
+      }
+      h += '</div></div>';
+    });
+    h += '</div>';
+    if (!answered) h += `<div class="row"><button class="btn" id="checkBtn" ${chosen.every(v => v !== '') ? '' : 'disabled'}>Check matches</button></div>`;
+    const nOk = answered ? q.pairs.filter((p, r) => String(state.answers[i].v[r]) === String(r)).length : 0;
+    return { html: h, wrongNote: `${nOk} of ${q.pairs.length} matched correctly` };
+  }
+
+  function bodyFill(i, q, answered) {
+    let h = '';
+    if (answered) {
+      const a = state.answers[i];
+      h += `<div class="fillres ${a.ok ? 'correct' : 'wrong'}">Your answer: <code>${esc(a.v)}</code></div>`;
+    } else {
+      h += `<form class="fillform" id="fillForm"><input id="fillIn" autocomplete="off" spellcheck="false" placeholder="${esc(q.placeholder || 'Type your answer')}" aria-label="Your answer">
+        <button class="btn" type="submit">Check</button></form>`;
+    }
+    return { html: h, wrongNote: 'the answer is ' + q.accept[0] };
+  }
+
+  function bodyOrder(i, q, answered) {
+    const cur = answered ? state.answers[i].v : (pending[i] = pending[i] || shuffled(q.items.length, 'o' + i + q.q));
+    let h = '<ol class="olist">';
+    cur.forEach((k, pos) => {
+      let cls = 'oitem';
+      if (answered) cls += k === pos ? ' correct' : ' wrong';
+      h += `<li class="${cls}"><span class="onum">${pos + 1}</span><span class="otext">${fmt(q.items[k])}</span>`;
+      if (!answered) h += `<span class="obtns"><button class="obtn" data-mv="-1" data-p="${pos}" ${pos === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button class="obtn" data-mv="1" data-p="${pos}" ${pos === cur.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button></span>`;
+      h += '</li>';
+    });
+    h += '</ol>';
+    if (!answered) h += '<div class="row"><span class="qnum">Use ↑ and ↓ to reorder, then check.</span><span class="spacer"></span><button class="btn" id="checkBtn">Check order</button></div>';
+    const correct = q.items.map(x => x.replace(/`/g, '')).join('  →  ');
+    return { html: h, wrongNote: 'the correct order is ' + correct };
+  }
+
+  function renderQuestion() {
+    const i = state.pos, q = Q[i], [s, e] = levelRange(q.level);
+    const type = q.type || 'mcq';
+    const answered = isAnswered(i);
+    const body = { mcq: bodyMCQ, match: bodyMatch, fill: bodyFill, order: bodyOrder }[type](i, q, answered);
+    let html = `<div class="card">
+      <div class="qhead"><span class="qnum">Question ${i - s + 1} of ${e - s} · overall ${i + 1}/${Q.length}</span>
+        <span>${TYPE_LABEL[type] ? `<span class="tag qtype">${TYPE_LABEL[type]}</span> ` : ''}<span class="tag ${q.level}">${q.level}</span></span></div>
+      <div class="qtext">${fmt(q.q)}</div>
+      ${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ''}
+      ${body.html}`;
+    if (state.hints[i]) html += `<div class="hint"><b>HINT</b><br>${fmt(q.hint)}</div>`;
+    if (answered) {
+      const ok = isRight(i);
+      html += `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓ CORRECT' : '✗ NOT QUITE — ' + esc(body.wrongNote)}</b><br>${fmt(q.explain)}</div>`;
+    }
+    const last = i === Q.length - 1;
+    const nextLabel = last ? 'See results' : (Q[i + 1].level !== q.level ? `Next: ${Q[i + 1].level} →` : 'Next →');
+    html += `<div class="row">
+      ${!answered && !state.hints[i] ? '<button class="btn ghost" id="hintBtn">💡 Show hint</button>' : ''}
+      <span class="spacer"></span>
+      ${i > 0 ? '<button class="btn ghost" id="prevBtn">← Back</button>' : ''}
+      <button class="btn" id="nextBtn" ${answered ? '' : 'disabled'}>${nextLabel}</button>
+    </div></div>`;
+    main.innerHTML = html;
+
+    main.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (!isAnswered(i)) submit(i, +b.dataset.oi); });
+    main.querySelectorAll('select[data-r]').forEach(sel => sel.onchange = () => {
+      pending[i][+sel.dataset.r] = sel.value;
+      document.getElementById('checkBtn').disabled = !pending[i].every(v => v !== '');
+    });
+    main.querySelectorAll('.obtn').forEach(b => b.onclick = () => {
+      const p = +b.dataset.p, t = p + +b.dataset.mv, a = pending[i];
+      [a[p], a[t]] = [a[t], a[p]]; render();
+      const again = main.querySelector(`.obtn[data-p="${t}"][data-mv="${b.dataset.mv}"]`) || main.querySelector(`.obtn[data-p="${t}"]`);
+      if (again) again.focus();
+    });
+    const cb = document.getElementById('checkBtn');
+    if (cb && type === 'match') cb.onclick = () => { const v = pending[i].slice(); submit(i, { v, ok: v.every((x, r) => String(x) === String(r)) }); };
+    if (cb && type === 'order') cb.onclick = () => { const v = pending[i].slice(); submit(i, { v, ok: v.every((x, p) => x === p) }); };
+    const ff = document.getElementById('fillForm');
+    if (ff) {
+      const inp = document.getElementById('fillIn');
+      ff.onsubmit = ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; }
+        submit(i, { v, ok: q.accept.some(a => norm(a) === norm(v)) }); };
+    }
+    const hb = document.getElementById('hintBtn');
+    if (hb) hb.onclick = () => { state.hints[i] = true; save(); render(); };
+    const pb = document.getElementById('prevBtn');
+    if (pb) pb.onclick = () => go(i - 1);
+    document.getElementById('nextBtn').onclick = () => go(i + 1);
+  }
+
+  function renderSummary() {
+    let rows = '', total = 0;
+    LEVELS.forEach(lv => {
+      const [s, e] = levelRange(lv); if (s < 0) return;
+      let ok = 0, done = 0; for (let i = s; i < e; i++) { if (isAnswered(i)) done++; if (isRight(i)) ok++; }
+      total += ok;
+      rows += `<tr><td><span class="tag ${lv}">${lv}</span></td><td>${ok} / ${e - s} correct</td><td>${done < e - s ? (e - s - done) + ' unanswered' : ''}</td></tr>`;
+    });
+    const wrong = Q.map((q, i) => i).filter(i => isAnswered(i) && !isRight(i));
+    const skipped = Q.map((q, i) => i).filter(i => !isAnswered(i));
+    main.innerHTML = `<div class="card summary">
+      <p class="qnum">YOUR SCORE</p>
+      <div class="big">${total} / ${Q.length}</div>
+      <table>${rows}</table>
+      <div class="row" style="justify-content:center">
+        ${wrong.length ? '<button class="btn ghost" id="reviewBtn">Review my mistakes</button>' : ''}
+        ${skipped.length ? '<button class="btn ghost" id="skipBtn">Answer the skipped ones</button>' : ''}
+        <button class="btn ghost" id="restartBtn">↺ Try again</button>
+        <a class="btn" href="practice.html" style="text-decoration:none">Other quizzes →</a>
+      </div></div>`;
+    const rb = document.getElementById('reviewBtn'); if (rb) rb.onclick = () => go(wrong[0]);
+    const sb = document.getElementById('skipBtn'); if (sb) sb.onclick = () => go(skipped[0]);
+    document.getElementById('restartBtn').onclick = () => { state = fresh(); save(); render(); };
+  }
+
+  function render() {
+    if (state.pos > Q.length) state.pos = 0;
+    renderLevels(); renderDots();
+    if (state.pos === Q.length) renderSummary(); else renderQuestion();
+  }
+
+  document.addEventListener('keydown', ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || state.pos >= Q.length) return;
+    if (ev.target.closest && ev.target.closest('input, textarea, select, .st-overlay, .obtn, #checkBtn')) return;
+    const i = state.pos;
+    if (/^[1-4]$/.test(ev.key) && !isAnswered(i) && (Q[i].type || 'mcq') === 'mcq') {
+      const b = main.querySelectorAll('.opt')[+ev.key - 1]; if (b) b.click();
+    } else if ((ev.key === 'h' || ev.key === 'H') && !isAnswered(i)) {
+      const hb = document.getElementById('hintBtn'); if (hb) hb.click();
+    } else if ((ev.key === 'ArrowRight' || ev.key === 'Enter') && isAnswered(i)) {
+      if (ev.key === 'Enter' && document.activeElement && document.activeElement.id && document.activeElement.id !== 'nextBtn') return;
+      ev.preventDefault(); go(i + 1);
+    } else if (ev.key === 'ArrowLeft' && i > 0) { go(i - 1); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

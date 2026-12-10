@@ -4,30 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Data Structures — Interactive Visualizations</title>
+  <meta name="claude:search" content="Course website index for a programming and data structures class, listing interactive visualizations of stacks, queues, linked lists, trees, sorting and graph algorithms. It links to a holiday practice section with four interactive multiple-choice quizzes and a coding problem set. Dark theme with monospace headings and coloured topic tags.">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Light theme is the default; dark theme applies when <html data-theme="dark"> (see theme.js). */
     :root {
+      color-scheme: light;
+      --bg:        #f6f7fb;
+      --surface:   #ffffff;
+      --surface-2: #f0f4ff;
+      --border:    #dfe3ec;
+      --accent:    #2f63e0;
+      --accent-dim:#dfe8ff;
+      --text:      #1b2030;
+      --muted:     #5b6480;
+      --shadow:    0 1px 2px rgba(20,30,60,.06);
+      --featured:  linear-gradient(90deg, #e6edff 0%, #ffffff 75%);
+      --tag-stack: #efe6fb;  --tag-stack-fg: #6b3fb0;
+      --tag-queue: #d9f4ef;  --tag-queue-fg: #0f7565;
+      --tag-list:  #fdefdc;  --tag-list-fg:  #8a5300;
+      --tag-tree:  #e3f5e8;  --tag-tree-fg:  #1d7a3a;
+      --tag-sort:  #ebe7fb;  --tag-sort-fg:  #5d3fb8;
+      --tag-graph: #fde4ea;  --tag-graph-fg: #b02a52;
+      --tag-practice: #dfe8ff; --tag-practice-fg: #2f63e0;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
       --bg:        #0f1117;
       --surface:   #181c27;
+      --surface-2: #141829;
       --border:    #252a38;
       --accent:    #5b8fff;
       --accent-dim:#1e2d52;
       --text:      #e2e6f0;
       --muted:     #6b7494;
-      --tag-stack: #3d2a52;
-      --tag-queue: #1e3d3a;
-      --tag-list:  #4a3218;
-      --tag-tree:  #1f3d24;
-      --tag-stack-fg: #c9a8f5;
-      --tag-queue-fg: #6fe0cc;
-      --tag-list-fg:  #f0bd7a;
-      --tag-tree-fg:  #7ee39b;
-      --tag-sort: #3d304f;
-      --tag-sort-fg: #d8b9ff;
-      --tag-graph: #4a1f2e;
-      --tag-graph-fg: #f59ab5;
+      --shadow:    none;
+      --featured:  linear-gradient(90deg, #17203a 0%, #181c27 70%);
+      --tag-stack: #3d2a52;  --tag-stack-fg: #c9a8f5;
+      --tag-queue: #1e3d3a;  --tag-queue-fg: #6fe0cc;
+      --tag-list:  #4a3218;  --tag-list-fg:  #f0bd7a;
+      --tag-tree:  #1f3d24;  --tag-tree-fg:  #7ee39b;
+      --tag-sort:  #3d304f;  --tag-sort-fg:  #d8b9ff;
+      --tag-graph: #4a1f2e;  --tag-graph-fg: #f59ab5;
+      --tag-practice: #1e2d52; --tag-practice-fg: #a9c3ff;
     }
 
     body {
@@ -98,11 +120,12 @@
       text-decoration: none;
       color: inherit;
       transition: border-color 0.15s, background 0.15s;
+      box-shadow: var(--shadow);
     }
 
     a.card:hover {
       border-color: var(--accent);
-      background: #141829;
+      background: var(--surface-2);
     }
 
     a.card:focus-visible {
@@ -164,6 +187,15 @@
     }
     .tag.sort { background: var(--tag-sort); color: var(--tag-sort-fg); }
     .tag.graph { background: var(--tag-graph); color: var(--tag-graph-fg); }
+    .tag.practice { background: var(--tag-practice); color: var(--tag-practice-fg); }
+
+    a.card.featured {
+      border-color: var(--accent-dim);
+      background: var(--featured);
+      margin-bottom: 0.5rem;
+    }
+    a.card.featured .card-title { font-weight: 600; }
+    .card-sub { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-top: 0.2rem; }
 
     .arrow {
       color: var(--muted);
@@ -182,6 +214,15 @@
       a.card:hover .arrow { transform: none; }
     }
 
+    body { transition: background-color .2s, color .2s; }
+
+    .theme-toggle { position: fixed; top: 1rem; right: 1rem; z-index: 50; display: inline-flex; align-items: center; gap: .45rem;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px;
+      padding: .45rem .85rem; font-family: 'IBM Plex Mono', monospace; font-size: .75rem; box-shadow: var(--shadow); cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--accent); }
+    .theme-toggle svg { width: 15px; height: 15px; }
+    @media (max-width: 600px) { .theme-toggle { top: .6rem; right: .6rem; } body { padding-top: 3.5rem; } }
+
     footer {
       max-width: 680px;
       margin: 3.5rem auto 0;
@@ -190,6 +231,7 @@
       font-family: 'IBM Plex Mono', monospace;
     }
   </style>
+  <script src="theme.js"></script>
 </head>
 <body>
   <header>
@@ -200,6 +242,18 @@
   </header>
 
   <main class="grid">
+
+    <a class="card featured" href="practice.html">
+      <div class="card-left">
+        <span class="index-num">★</span>
+        <span class="card-title">Holiday Practice: Quizzes &amp; Problem Set
+          <span class="card-sub">Linux/Bash, Git, Basic &amp; Advanced Python quizzes, coding problems and Project Euler-style challenges</span></span>
+      </div>
+      <div class="card-right">
+        <span class="tag practice">practice</span>
+        <span class="arrow">→</span>
+      </div>
+    </a>
 
     <a class="card" href="stack-adt-basics.html">
       <div class="card-left">
