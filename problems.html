@@ -32,14 +32,26 @@
     label.donebox input { accent-color: var(--ok); width: 15px; height: 15px; }
     .prob.done label.donebox { color: var(--ok); }
     .intro { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.3rem; color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    body[class*="q-"] { --accent: var(--q); --accent-dim: color-mix(in srgb, var(--q) 18%, var(--surface)); }
+    .qhero { display: flex; align-items: center; gap: 1.5rem; }
+    .qhero-text { flex: 1; min-width: 0; }
+    .qart { width: 170px; height: 112px; flex: none; border-radius: 12px; padding: .5rem;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--q) 16%, var(--surface)), color-mix(in srgb, var(--q2) 14%, var(--surface))); }
+    @media (max-width: 600px) { .qart { width: 110px; height: 74px; } .qhero { gap: .8rem; } }
+    .prob { border-top: 3px solid var(--q); }
   </style>
 </head>
-<body>
+<body class="q-problems">
 <div class="wrap">
   <a class="back" href="practice.html">← holiday practice</a>
-  <p class="eyebrow">DA1300 · holiday practice</p>
-  <h1>Problem <span>Set</span></h1>
-  <p class="subtitle">Code these up on your own machine. Each problem has a hint if you get stuck. Try for a while before you open it!</p>
+  <div class="qhero codebg">
+    <div class="qhero-text">
+    <p class="eyebrow">DA1300 · holiday practice</p>
+    <h1>Problem <span>Set</span></h1>
+    <p class="subtitle">Code these up on your own machine. Each problem has a hint if you get stuck. Try for a while before you open it!</p>
+    </div>
+    <div class="qart" data-art="problems"></div>
+  </div>
   <div class="divider"></div>
   <div class="intro">Work in a Git repository for the whole holiday and commit each solution as you finish it: that is good practice for the Git problems too. Tick <b>done</b> to keep track; it is saved in this browser.</div>
   <div class="filters" id="areas"></div>
@@ -50,6 +62,8 @@
 <footer>— made with ♥ for students</footer>
 <script src="problems.js"></script>
 <script src="tracker.js"></script>
+<script src="fun.js"></script>
+<script>document.querySelectorAll("[data-art]").forEach(el => el.innerHTML = FUN.art[el.dataset.art]);</script>
 <script>
 (function () {
   const P = window.PROBLEMS;

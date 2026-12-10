@@ -68,6 +68,20 @@
     .obtn { width: 34px; height: 34px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: .95rem; }
     .obtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
     .obtn:disabled { opacity: .3; cursor: default; }
+    body[class*="q-"] { --accent: var(--q); --accent-dim: color-mix(in srgb, var(--q) 18%, var(--surface)); }
+    .qhero { display: flex; align-items: center; gap: 1.5rem; }
+    .qhero-text { flex: 1; min-width: 0; }
+    .qart { width: 170px; height: 112px; flex: none; border-radius: 12px; padding: .5rem;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--q) 16%, var(--surface)), color-mix(in srgb, var(--q2) 14%, var(--surface))); }
+    @media (max-width: 600px) { .qart { width: 110px; height: 74px; } .qhero { gap: .8rem; } }
+    .card { border-top: 4px solid var(--q, var(--accent)); }
+    .dot.ok { background: var(--ok); }
+    .lvldone { margin-top: .8rem; border-radius: 6px; padding: .8rem .95rem; font-size: .92rem;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--q) 18%, var(--surface)), color-mix(in srgb, var(--q2) 18%, var(--surface))); border: 1px solid color-mix(in srgb, var(--q) 40%, transparent); }
+    .badge-box { display: flex; align-items: center; justify-content: center; gap: 1rem; text-align: left; margin: 0 auto 1.6rem; padding: 1rem 1.3rem;
+      max-width: 420px; border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--q) 14%, var(--surface)), color-mix(in srgb, var(--q2) 14%, var(--surface))); }
+    .badge-name { font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; font-weight: 600; color: var(--q); }
+    .badge-sub { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
     .summary { text-align: center; padding: 2rem 1rem; }
     .summary .big { font-family: 'IBM Plex Mono', monospace; font-size: 2.6rem; font-weight: 600; color: var(--accent); }
     .summary table { margin: 1.2rem auto; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
@@ -79,9 +93,14 @@
 <body>
 <div class="wrap">
   <a class="back" href="practice.html">← all quizzes</a>
-  <p class="eyebrow" id="eyebrow">DA1300 · holiday quiz</p>
-  <h1 id="title">Quiz</h1>
-  <p class="subtitle" id="desc"></p>
+  <div class="qhero codebg">
+    <div class="qhero-text">
+      <p class="eyebrow" id="eyebrow">DA1300 · holiday quiz</p>
+      <h1 id="title">Quiz</h1>
+      <p class="subtitle" id="desc"></p>
+    </div>
+    <div class="qart" id="qart"></div>
+  </div>
   <div class="divider"></div>
 
   <div class="levels" id="levels"></div>
@@ -92,6 +111,7 @@
 <footer>— made with ♥ for students</footer>
 <script src="quizzes.js"></script>
 <script src="tracker.js"></script>
+<script src="fun.js"></script>
 <script>
 (function () {
   const key = (location.hash || '').slice(1) || new URLSearchParams(location.search).get('t');
@@ -107,6 +127,9 @@
   const storeKey = 'da1300-quiz-' + key;
   document.title = quiz.title + ' Quiz — DA1300 Holiday Practice';
   document.getElementById('title').innerHTML = quiz.title + ' <span>Quiz</span>';
+  document.body.classList.add('q-' + key);
+  document.getElementById('qart').innerHTML = FUN.art[key] || '';
+  const celebrateAt = sel => { const el = main.querySelector(sel); if (!el) return; const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 12]; };
   document.getElementById('desc').textContent = quiz.desc;
 
   let state = { pos: 0, answers: {}, hints: {}, attempt: 1, logged: {} };
@@ -153,8 +176,17 @@
   const isAnswered = i => { const a = state.answers[i]; if (a === undefined || a === null) return false;
     return (Q[i].type || 'mcq') === 'mcq' ? typeof a === 'number' : typeof a === 'object'; };
   const isRight = i => isAnswered(i) && ((Q[i].type || 'mcq') === 'mcq' ? state.answers[i] === Q[i].answer : !!state.answers[i].ok);
-  function submit(i, value) { state.answers[i] = value; save(); track(i); render();
-    const n = document.getElementById('nextBtn'); if (n) n.focus({ preventScroll: true }); }
+  const levelDone = lv => { const [s, e] = levelRange(lv); for (let j = s; j < e; j++) if (!isAnswered(j)) return false; return true; };
+  function submit(i, value) {
+    const wasDone = levelDone(Q[i].level);
+    state.answers[i] = value; save(); track(i); render();
+    const n = document.getElementById('nextBtn'); if (n) n.focus({ preventScroll: true });
+    if (!wasDone && levelDone(Q[i].level)) {
+      const p = celebrateAt('.lvldone') || celebrateAt('.fb'); if (p) FUN.confetti(innerWidth / 2, innerHeight / 3, true);
+    } else if (isRight(i)) {
+      const p = celebrateAt('.fb'); if (p) FUN.confetti(p[0], p[1], false);
+    }
+  }
 
   function renderLevels() {
     const box = document.getElementById('levels');
@@ -194,7 +226,10 @@
     });
   }
 
-  function go(i) { state.pos = i; save(); render(); window.scrollTo({ top: 0 }); }
+  function go(i) {
+    state.pos = i; save(); render(); window.scrollTo({ top: 0 });
+    if (i === Q.length && Q.every((q, j) => isAnswered(j))) setTimeout(() => FUN.confetti(innerWidth / 2, innerHeight / 3, true), 150);
+  }
 
   const TYPE_LABEL = { match: 'match the following', fill: 'fill in the blank', order: 'put in order' };
 
@@ -276,6 +311,12 @@
     if (answered) {
       const ok = isRight(i);
       html += `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '✓ CORRECT' : '✗ NOT QUITE — ' + esc(body.wrongNote)}</b><br>${fmt(q.explain)}</div>`;
+      if (i === e - 1 && levelDone(q.level)) {
+        let got = 0; for (let j = s; j < e; j++) if (isRight(j)) got++;
+        const cheer = got === e - s ? 'Perfect score!' : got >= 0.7 * (e - s) ? 'Great work!' : got >= 0.4 * (e - s) ? 'Nice effort!' : 'Every attempt helps. Review the explanations and try again!';
+        const next = { easy: 'Ready for medium?', medium: 'Time for the hard ones!', hard: 'See your results and badge.' }[q.level];
+        html += `<div class="lvldone"><b>🎉 ${q.level[0].toUpperCase() + q.level.slice(1)} level complete: ${got}/${e - s}.</b> ${cheer} ${next}</div>`;
+      }
     }
     const last = i === Q.length - 1;
     const nextLabel = last ? 'See results' : (Q[i + 1].level !== q.level ? `Next: ${Q[i + 1].level} →` : 'Next →');
@@ -324,7 +365,10 @@
     });
     const wrong = Q.map((q, i) => i).filter(i => isAnswered(i) && !isRight(i));
     const skipped = Q.map((q, i) => i).filter(i => !isAnswered(i));
+    const allDone = !skipped.length;
+    const b = FUN.badge(key, total, Q.length);
     main.innerHTML = `<div class="card summary">
+      ${allDone ? `<div class="badge-box">${FUN.badgeSVG(b.level)}<div><p class="qnum">BADGE EARNED</p><div class="badge-name">${b.name}</div><p class="badge-sub">${{ Rookie: 'A great start. Try again to level up!', Explorer: 'Solid progress. Review your mistakes to reach Pro.', Pro: 'Impressive! A few more and you are a Guru.', Guru: 'Outstanding. You have mastered this one!' }[b.level]}</p></div></div>` : ''}
       <p class="qnum">YOUR SCORE</p>
       <div class="big">${total} / ${Q.length}</div>
       <table>${rows}</table>
