@@ -1,17 +1,17 @@
 /* Holiday practice: student sign-in and attempt logging.
    Paste the URL of your Google Apps Script web app below (see SETUP-tracking.md).
    If it is left empty, the site works exactly the same and simply records nothing. */
-window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f5Q-226pm0683Mnod0znmj6gCT9Z3QGWttFLVfsVKIV5fJhbzl38ZMogQ/exec';
-
+window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxLNTrJycRrCYYY6BtfxxQSOcf_YZQKReE28-9FF-deHlZgfldp92zYnsrvehOzzU3qOw/exec';
+ 
 (function () {
   var KEY = 'da1300-student';
   var ROLL_RE = /^[A-Z]{2}\d{2}[A-Z]\d{3}$/;
-
+ 
   function getStudent() {
     try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
   }
   function setStudent(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-
+ 
   function log(event, data) {
     var url = window.TRACKER_ENDPOINT, s = getStudent();
     if (!url || !s) return;
@@ -22,7 +22,7 @@ window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(function () {});
     } catch (e) {}
   }
-
+ 
   var CSS = '\
 .st-overlay{position:fixed;inset:0;z-index:100;background:rgba(10,14,25,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1rem}\
 .st-card{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;max-width:420px;width:100%;padding:1.6rem 1.6rem 1.4rem;box-shadow:0 10px 40px rgba(0,0,0,.25)}\
@@ -35,9 +35,9 @@ window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f
 .st-card .btn{width:100%;margin-top:.6rem;padding:.75rem}\
 .st-badge{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--muted);margin-top:1rem}\
 .st-badge button{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0;text-decoration:underline}';
-
+ 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
+ 
   function showForm(onDone) {
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var cur = getStudent() || {};
@@ -66,7 +66,7 @@ window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f
       if (onDone) onDone();
     });
   }
-
+ 
   function badge(container) {
     var s = getStudent(); if (!s || !container) return;
     var d = document.createElement('div'); d.className = 'st-badge';
@@ -74,7 +74,7 @@ window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f
     d.querySelector('button').onclick = function () { showForm(function () { location.reload(); }); };
     container.appendChild(d);
   }
-
+ 
   /* Call on every practice page: asks for name and roll number once, then logs the visit (once per page per browser session). */
   function require(opts) {
     opts = opts || {};
@@ -87,6 +87,7 @@ window.TRACKER_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwtmSOjpixs2f
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     if (getStudent()) after(); else showForm(after);
   }
-
+ 
   window.Tracker = { log: log, require: require, student: getStudent };
 })();
+ 
