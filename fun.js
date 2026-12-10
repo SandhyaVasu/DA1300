@@ -1,5 +1,12 @@
 /* Colour, illustrations and small celebrations for the DA1300 holiday practice pages. */
 (function () {
+
+  // Section colours live here too, so pages get them even if an old practice.css is cached
+  (function () {
+    var st = document.createElement('style'); st.id = 'fun-colours';
+    st.textContent = "/* ---------- Colour for each quiz / section ---------- */\n.q-bash     { --q: #1f9d55; --q2: #7ee39b; }\n.q-git      { --q: #e8552f; --q2: #f6a823; }\n.q-pybasic  { --q: #3776ab; --q2: #f2c230; }\n.q-pyadv    { --q: #7c4dff; --q2: #ff6fa8; }\n.q-problems { --q: #0e9f9a; --q2: #f6a823; }\n.q-euler    { --q: #d9468a; --q2: #4f7dff; }\n:root[data-theme=\"dark\"] .q-bash    { --q: #3ddc84; }\n:root[data-theme=\"dark\"] .q-git     { --q: #ff7a52; }\n:root[data-theme=\"dark\"] .q-pybasic { --q: #5ea8ec; }\n:root[data-theme=\"dark\"] .q-pyadv   { --q: #a68bff; }\n:root[data-theme=\"dark\"] .q-problems{ --q: #2fd1c8; }\n:root[data-theme=\"dark\"] .q-euler   { --q: #ff6fae; }\n.art { display: block; width: 100%; height: 100%; }\n.art .blink { animation: blink 1s steps(1) infinite; }\n.art .bob { animation: bob 2.4s ease-in-out infinite; }\n@keyframes blink { 50% { opacity: 0; } }\n@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }\n@media (prefers-reduced-motion: reduce) { .art .blink, .art .bob { animation: none; } }\n";
+    document.head.appendChild(st);
+  })();
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Small code-themed illustrations (drawn in SVG, coloured by the page's --q variable)
